@@ -11,6 +11,9 @@ const MAX_NOTIFY_BYTES: usize = 4 * 1024;
 const MAX_CLIP_BYTES: usize = 64 * 1024;
 const MAX_QUEUE_BYTES: u64 = 1024 * 1024;
 
+#[cfg(test)]
+mod update_tests;
+
 #[derive(Debug, Clone)]
 pub struct Toast {
     pub id: u64,
@@ -471,14 +474,42 @@ pub fn resolve_update_install_dir() -> Option<PathBuf> {
     Some(parent.to_path_buf())
 }
 
+fn update_repository() -> &'static str {
+    env!("CARGO_PKG_REPOSITORY")
+        .strip_prefix("https://github.com/")
+        .expect("TermOS package repository must be a GitHub HTTPS URL")
+}
+
+/// Share the install source and download-failure handling between CLI and UI updates.
+pub fn self_update_command() -> std::process::Command {
+    let url = format!(
+        "https://raw.githubusercontent.com/{}/main/install.sh",
+        update_repository()
+    );
+    let mut cmd = std::process::Command::new("sh");
+    // Download completely before executing: `curl | sh` can report success
+    // when curl fails, or run a partially downloaded installer.
+    cmd.args([
+        "-c",
+        r#"installer=$(curl --proto '=https' --tlsv1.2 -fsSL "$1") && printf '%s\n' "$installer" | sh"#,
+        "termos-update",
+        &url,
+    ]);
+    cmd
+}
+
 pub fn spawn_update_check() {
     std::thread::spawn(|| {
+        let url = format!(
+            "https://api.github.com/repos/{}/releases/latest",
+            update_repository()
+        );
         let Ok(out) = std::process::Command::new("curl")
             .args([
                 "-fsSL",
                 "--max-time",
                 "4",
-                "https://api.github.com/repos/wolferd-wolf/termos/releases/latest",
+                &url,
             ])
             .output()
         else {
@@ -503,12 +534,8 @@ pub fn spawn_self_update(tag: String) {
     std::thread::spawn(move || {
         let install_dir = resolve_update_install_dir()
             .or_else(|| dirs::home_dir().map(|h| h.join(".local/bin")));
-        let mut cmd = std::process::Command::new("sh");
-        cmd.args([
-            "-c",
-            "curl -fsSL https://raw.githubusercontent.com/wolferd-wolf/termos/main/install.sh | sh",
-        ])
-        .env("TERMOS_NO_MODIFY_PATH", "1");
+        let mut cmd = self_update_command();
+        cmd.env("TERMOS_NO_MODIFY_PATH", "1");
         if let Some(ref dir) = install_dir {
             cmd.env("TERMOS_INSTALL_DIR", dir);
         }

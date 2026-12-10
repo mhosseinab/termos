@@ -2,6 +2,14 @@
 
 All notable changes to **TermOS** are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Installation, release checks, and self-updates use `mhosseinab/termos`. Install a newly built fork binary once to switch an existing upstream installation to this update source.
+
+### Fixed
+- CLI and in-app updates share installer download handling and report a failed download without executing partial script output.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

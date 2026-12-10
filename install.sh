@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO="wolferd-wolf/termos"
+REPO="mhosseinab/termos"
 INSTALL_DIR="${TERMOS_INSTALL_DIR:-$HOME/.local/bin}"
 
 fetch() {
@@ -53,8 +53,13 @@ case "$os" in
     ;;
 esac
 
-echo "Fetching latest TermOS release..."
-meta=$(fetch "https://api.github.com/repos/$REPO/releases/latest")
+echo "Fetching latest TermOS release from $REPO..."
+if ! meta=$(fetch "https://api.github.com/repos/$REPO/releases/latest"); then
+  echo "Error: could not fetch the latest published release from $REPO." >&2
+  echo "Check https://github.com/$REPO/releases for a release with assets, or build from source:" >&2
+  echo "  cargo install --locked --git https://github.com/$REPO --branch main" >&2
+  exit 1
+fi
 tag=$(printf '%s' "$meta" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)
 if [ -z "$tag" ]; then
   echo "Error: could not determine latest release tag from GitHub." >&2

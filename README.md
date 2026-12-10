@@ -3,14 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/wolferd-wolf/termos/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wolferd-wolf/termos/ci.yml?branch=main&style=flat-square&label=CI&labelColor=151924" alt="CI" /></a>
-  <a href="https://github.com/wolferd-wolf/termos/releases"><img src="https://img.shields.io/badge/version-0.4.1-a3be8c?style=flat-square&labelColor=151924" alt="Version 0.4.1" /></a>
+  <a href="https://github.com/mhosseinab/termos/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mhosseinab/termos/ci.yml?branch=main&style=flat-square&label=CI&labelColor=151924" alt="CI" /></a>
+  <a href="https://github.com/mhosseinab/termos/releases"><img src="https://img.shields.io/badge/version-0.4.1-a3be8c?style=flat-square&labelColor=151924" alt="Version 0.4.1" /></a>
   <img src="https://img.shields.io/badge/rust-2024-eceff4?style=flat-square&labelColor=151924" alt="Rust 2024" />
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-88c0d0?style=flat-square&labelColor=151924" alt="Linux and macOS" />
   <img src="https://img.shields.io/badge/license-Apache--2.0-81a1c1?style=flat-square&labelColor=151924" alt="Apache-2.0 License" />
 </p>
 
 **TermOS** is a fast, self-contained, mouse-driven Desktop Operating Environment built in Rust 2024 (`ratatui` + `crossterm` + `portable-pty` + `vt100`) that runs inside any modern terminal emulator or over SSH.
+
+This fork is maintained at [mhosseinab/termos](https://github.com/mhosseinab/termos), based on [wolferd-wolf/termos](https://github.com/wolferd-wolf/termos). Its installer, release checks, and self-updates use releases from this fork.
 
 It brings floating & tiled windows, true edge-to-edge fullscreen, 4 virtual workspaces, a `Ctrl+K` Command Palette, clickable Quick Settings tray, true-pixel Kitty Graphics & hi-res Unicode wallpapers, a built-in Dev & AI App Store, visual Git workbench, live system monitor, multi-tab split terminal, Yazi file management, and switchable code editors into a single lightweight binary.
 
@@ -60,7 +62,7 @@ It brings floating & tiled windows, true edge-to-edge fullscreen, 4 virtual work
 Installs the latest prebuilt release binary (`linux-x86_64`, `linux-aarch64`, `macos-aarch64`, `macos-x86_64`) into `~/.local/bin/termos` without `sudo` and automatically adds it to your `PATH` (and symlinks into `/opt/homebrew/bin` or `/usr/local/bin` when writable) so you can just run `termos` from anywhere:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wolferd-wolf/termos/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mhosseinab/termos/main/install.sh | sh
 termos
 ```
 
@@ -72,12 +74,16 @@ termos update
 
 The installer verifies the SHA-256 published with each release and refuses to install on a mismatch (override with `TERMOS_SKIP_VERIFY=1` or `termos update --skip-verify` at your own risk; set `TERMOS_NO_MODIFY_PATH=1` to skip shell profile updates).
 
+The fork must have a published release with an archive and matching `.sha256` file for your platform. If a release is not available yet, use **Option 2** to build from source. The release workflow publishes these assets to this repository when enabled and triggered by a `main` push or a `v*` tag.
+
+If you previously installed an upstream build, install a newly built release from this fork once, or build from this fork's source. Existing binaries keep their original update URL until replaced; subsequent `termos update` commands and in-app updates then follow this fork.
+
 ### Option 2: Build from Source (Linux & macOS)
 
 Requires [Rust](https://rustup.rs/) (1.85+ / Rust 2024 edition):
 
 ```bash
-git clone https://github.com/wolferd-wolf/termos.git
+git clone https://github.com/mhosseinab/termos.git
 cd termos
 cargo run --release
 ```
@@ -91,7 +97,7 @@ termos
 
 ### Option 3: Prebuilt Release Archive
 
-Download the latest release archive from the **[Releases](https://github.com/wolferd-wolf/termos/releases)** page:
+Download the latest release archive from the **[Releases](https://github.com/mhosseinab/termos/releases)** page:
 
 ```bash
 tar -xzf termos-v0.3.5-linux-x86_64.tar.gz

@@ -8,7 +8,7 @@ Thank you for your interest in contributing to **TermOS**!
 2. Clone the repository and run the test suite:
 
 ```bash
-git clone https://github.com/wolferd-wolf/termos.git
+git clone https://github.com/mhosseinab/termos.git
 cd termos
 cargo test
 cargo clippy --all-targets -- -D warnings
