@@ -4,7 +4,7 @@ version = "0.4.1"
 edition = "2024"
 description = "A mouse-driven Desktop Operating Environment that runs in any terminal or over SSH"
 license = "Apache-2.0"
-repository = "https://github.com/wolferd-wolf/termos"
+repository = "https://github.com/mhosseinab/termos"
 
 [dependencies]
 anyhow = "1.0"

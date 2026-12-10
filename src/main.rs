@@ -94,11 +94,7 @@ fn main() -> Result<()> {
 }
 
 fn run_update(skip_verify: bool) -> Result<()> {
-    let mut cmd = std::process::Command::new("sh");
-    cmd.args([
-        "-c",
-        "curl -fsSL https://raw.githubusercontent.com/wolferd-wolf/termos/main/install.sh | sh",
-    ]);
+    let mut cmd = notifications::self_update_command();
     if let Some(dir) = notifications::resolve_update_install_dir() {
         cmd.env("TERMOS_INSTALL_DIR", dir);
     }
