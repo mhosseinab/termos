@@ -27,6 +27,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          # Pull-request merge commits are not included in a normal branch clone.
+          git fetch --no-tags origin "${GITHUB_SHA}"
           git checkout "${GITHUB_SHA}"
           # Drop the token from .git/config so dependency build scripts cannot read it.
           git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
