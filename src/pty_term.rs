@@ -21,6 +21,9 @@ pub struct PtyTerminal {
     dirty: Arc<AtomicBool>,
 }
 
+#[cfg(test)]
+pub(crate) type RecordedPtyWrites = Arc<Mutex<Vec<u8>>>;
+
 #[cfg(unix)]
 unsafe extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;
@@ -65,6 +68,53 @@ impl Drop for PtyTerminal {
 }
 
 impl PtyTerminal {
+    /// Exercise the real paste/write path without starting a shell or reader thread.
+    #[cfg(test)]
+    pub(crate) fn recording_for_test(bracketed_paste: bool) -> (Self, RecordedPtyWrites) {
+        struct RecordingWriter(RecordedPtyWrites);
+
+        impl Write for RecordingWriter {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0
+                    .lock()
+                    .expect("recording writer lock")
+                    .extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        let pair = native_pty_system()
+            .openpty(PtySize {
+                rows: 24,
+                cols: 80,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .expect("allocate test PTY without a child process");
+        let writes = Arc::new(Mutex::new(Vec::new()));
+        let mut parser = vt100::Parser::new(24, 80, 0);
+        if bracketed_paste {
+            parser.process(b"\x1b[?2004h");
+        }
+        let terminal = Self {
+            master: pair.master,
+            child: None,
+            writer: Arc::new(Mutex::new(Box::new(RecordingWriter(Arc::clone(&writes))))),
+            parser: Arc::new(Mutex::new(parser)),
+            cols: 80,
+            rows: 24,
+            scrollback_len: 0,
+            reaped: true,
+            last_exit_success: None,
+            dirty: Arc::new(AtomicBool::new(false)),
+        };
+        (terminal, writes)
+    }
+
     pub fn spawn(
         program: &str,
         args: &[&str],
